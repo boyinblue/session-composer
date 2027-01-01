@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' data:; img-src 'self' data:">
+<title>세션 작곡기</title>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="group">
+    <button id="new">새 곡</button><button id="open">열기</button><button id="save" title="Ctrl+S">저장</button><button id="saveAs" title="Ctrl+Shift+S">다른 이름으로</button>
+  </div>
+  <div class="group transport">
+    <button id="rewind" title="처음으로 (Home)" aria-label="처음으로"><svg viewBox="0 0 16 16"><path d="M3 3h2v10H3zM13 3v10L6 8z"/></svg></button>
+    <button id="play" class="primary" title="재생/정지 (Space)" disabled><svg viewBox="0 0 16 16"><path id="playIcon" d="M4 2.5v11L13 8z"/></svg><span id="playText">재생</span></button>
+    <button id="loop" title="반복 (L). 아래 눈금자를 끌면 구간이 정해집니다" aria-pressed="false">반복</button>
+    <output id="position">1마디 1박</output>
+  </div>
+  <div class="group">
+    <label>빠르기 <input id="bpm" type="number" min="30" max="300"></label>
+    <label>박자 <select id="beats"><option value="2">2/4</option><option value="3">3/4</option><option value="4">4/4</option><option value="5">5/4</option><option value="6">6/4</option><option value="7">7/4</option></select></label>
+    <label>마디 <input id="bars" type="number" min="1" max="400"></label>
+  </div>
+  <div class="group end">
+    <button id="undo" title="Ctrl+Z">실행 취소</button><button id="redo" title="Ctrl+Y">다시 실행</button>
+    <button id="exportMidi">MIDI 내보내기</button><button id="exportWav" disabled>WAV 내보내기</button>
+  </div>
+</header>
+<section class="sessions" aria-label="세션">
+  <div class="sessions-head"><input id="title" aria-label="곡 제목" maxlength="100"><button id="demo">샘플 곡</button><button id="addTrack">+ 세션 추가</button></div>
+  <div id="tracks"></div>
+</section>
+<section class="editor" aria-label="음 편집">
+  <div class="tools">
+    <strong id="selName"></strong>
+    <label>격자 <select id="grid"><option value="96">4분음표</option><option value="48">8분음표</option><option value="24" selected>16분음표</option><option value="12">32분음표</option><option value="32">8분 셋잇단</option><option value="16">16분 셋잇단</option></select></label>
+    <label>확대 <input id="zoom" type="range" min="0.2" max="2.5" step="0.05" value="0.75"></label>
+    <span class="sep"></span>
+    <label>좌우 <input id="pan" type="range" min="0" max="127"></label>
+    <label>울림 <input id="reverb" type="range" min="0" max="127"></label>
+    <span class="hint">빈칸 클릭: 추가 · 끌기: 이동 · 오른쪽 끝: 길이 · 우클릭: 삭제 · Shift+끌기: 여러 개 선택</span>
+  </div>
+  <div id="scroller" tabindex="0" aria-label="피아노 롤"><canvas id="roll"></canvas><div id="spacer"></div></div>
+</section>
+<footer>
+  <div id="status" role="status">음원을 불러오는 중입니다…</div>
+  <div id="updateNotice" role="status" hidden><span id="updateText"></span><button id="updateNow">지금 다시 시작</button><button id="updateLater">나중에</button></div>
+  <button id="updateCheck" title="새 버전이 있는지 확인합니다"></button>
+</footer>
+<dialog id="picker"><header><h2>어떤 악기를 추가할까요?</h2><button id="closePicker">닫기</button></header><div id="pickerBody"></div></dialog>
+<dialog id="samples"><header><h2>어떤 곡을 들어 볼까요?</h2><button id="closeSamples">닫기</button></header><div id="samplesBody"></div></dialog>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
